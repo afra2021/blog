@@ -155,7 +155,8 @@
                 let tempDiv = document.createElement('div');
                 tempDiv.innerHTML = post.content;
                 let firstImg = tempDiv.querySelector('img');
-                let coverHtml = firstImg ? `<img src="${firstImg.src}" class="post-cover" alt="کاور" loading="lazy">` : '';
+                const coverUrl = firstImg ? safeImageUrl(firstImg.src) : '';
+                let coverHtml = coverUrl ? `<img src="${escapeHtml(coverUrl)}" class="post-cover" alt="کاور" loading="lazy">` : '';
 
                 let textContent = tempDiv.innerText.replace(/\s+/g, ' ').trim();
                 let excerpt = textContent.substring(0, 150) + '...';
