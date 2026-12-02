@@ -109,8 +109,8 @@
             const { data: { session } } = await _supabase.auth.getSession();
             const isAdmin = session?.user?.user_metadata?.is_admin === true;
 
-            const { data: rawPosts, error } = await _supabase.from('posts').select('*').eq('user_id', authorId).order('created_at', { ascending: false });
-            const { data: commentsData } = await _supabase.from('comments').select('post_id');
+            const { data: rawPosts, error } = await _supabase.from('posts').select('id,title,content,created_at,user_id,author_name,category,avatar_url,likes,views,is_hidden').eq('user_id', authorId).order('created_at', { ascending: false });
+            const { data: commentCountsData } = await _supabase.from('post_comment_counts').select('post_id, comments');
             const { data: engagement } = await _supabase.from('post_engagement').select('post_id, likes, views');
             
             if (error || !rawPosts || rawPosts.length === 0) {
@@ -144,8 +144,7 @@
 
             container.innerHTML = '';
             let totalLikes = 0;
-            let commentCounts = {};
-            if (commentsData) commentsData.forEach(c => { commentCounts[c.post_id] = (commentCounts[c.post_id] || 0) + 1; });
+            const commentCounts = Object.fromEntries((commentCountsData || []).map(item => [item.post_id, item.comments]));
 
             posts.forEach((post, index) => {
                 totalLikes += (post.likes || 0);
@@ -188,7 +187,11 @@
             document.getElementById('author-like-count').innerText = `❤️ ${totalLikes} لایک دریافت شده`;
         }
 
-        function escapeHtml(t) { return t ? t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : ''; }
+        function safeImageUrl(value) {
+            try { const url = new URL(value, window.location.origin); return ['http:', 'https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; }
+        }
+
+        function escapeHtml(t) { return t ? String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;") : ''; }
         loadAuthorData();
     </script>
 </body>
