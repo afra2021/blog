@@ -357,13 +357,13 @@
             await loadEngagement();
 
             const author = data.author_name || 'ناشناس';
-            const avatarUrl = data.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${author}`;
+            const avatarUrl = safeImageUrl(data.avatar_url) || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(author)}`;
 
             document.getElementById('p-title').innerText = data.title;
             document.getElementById('sticky-title').innerText = data.title;
             document.title = `${data.title} | Real Blog`;
             
-            const authorHTML = `<img src="${avatarUrl}" class="avatar-img" onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${author}'"> ${escapeHtml(author)}`;
+            const authorHTML = `<img src="${avatarUrl}" class="avatar-img" onerror="this.remove()"> ${escapeHtml(author)}`;
             document.getElementById('p-author').innerHTML = authorHTML;
             document.getElementById('p-author').href = `author.html?id=${data.user_id}`;
             document.getElementById('sticky-author-info').innerHTML = authorHTML;
@@ -475,12 +475,12 @@
             comments.forEach(c => {
                 const date = new Date(c.created_at).toLocaleDateString('fa-IR');
                 const author = c.author_name || 'ناشناس';
-                const avatarUrl = c.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${author}`;
+                const avatarUrl = safeImageUrl(c.avatar_url) || `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(author)}`;
                 const deleteBtn = isAdmin ? `<button class="btn-action btn-delete" style="padding:4px 8px; font-size:0.8rem;" onclick="deleteComment('${c.id}')"><svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg> حذف</button>` : '';
                 
                 listDiv.innerHTML += `
                     <div class="comment-box">
-                        <img src="${avatarUrl}" class="comment-avatar" onerror="this.src='https://api.dicebear.com/7.x/bottts/svg?seed=${author}'">
+                        <img src="${avatarUrl}" class="comment-avatar" onerror="this.remove()">
                         <div class="comment-content">
                             <div class="comment-header"><span><b>${escapeHtml(author)}</b> - ${date}</span>${deleteBtn}</div>
                             <p class="comment-text">${escapeHtml(c.content)}</p>
@@ -531,7 +531,11 @@
             }
         }
         
-        function escapeHtml(t) { return t ? t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : ''; }
+        function safeImageUrl(value) {
+            try { const url = new URL(value, window.location.origin); return ['http:', 'https:'].includes(url.protocol) ? url.href : ''; } catch { return ''; }
+        }
+
+        function escapeHtml(t) { return t ? String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;") : ''; }
         
         initPage();
     </script>
