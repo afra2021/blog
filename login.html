@@ -155,7 +155,10 @@
             const password = document.getElementById('password').value.trim();
             
             if (!rawInput || !password) return showToast('برای ثبت‌نام، یک نام کاربری و رمز عبور وارد کنید.', true);
-            if (password.length < 6) return showToast('رمز عبور باید حداقل ۶ کاراکتر باشد.', true);
+            if (!/^[a-zA-Z0-9._-]{3,30}$/.test(rawInput) && !rawInput.includes('@')) {
+                return showToast('نام کاربری باید ۳ تا ۳۰ کاراکتر و شامل حروف انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد.', true);
+            }
+            if (password.length < 10) return showToast('رمز عبور باید حداقل ۱۰ کاراکتر داشته باشد.', true);
 
             const emailToRegister = formatIdentifier(rawInput);
             const cleanUsername = rawInput.includes('@') ? rawInput.split('@')[0] : rawInput;
