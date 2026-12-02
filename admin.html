@@ -354,6 +354,11 @@
         async function uploadAvatarFile(input) {
             const file = input.files[0];
             if (!file) return;
+            const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+            if (!allowedImageTypes.includes(file.type) || file.size > 2 * 1024 * 1024) {
+                input.value = '';
+                return showToast('آواتار باید تصویر JPG، PNG، WebP یا GIF و حداکثر ۲ مگابایت باشد.', true);
+            }
 
             showToast('در حال بهینه‌سازی و آپلود آواتار...');
             const { blob, ext } = await compressImage(file, 300, 0.85);
@@ -405,6 +410,11 @@
         async function uploadImageToEditor(input) {
             const file = input.files[0];
             if (!file) return;
+            const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+            if (!allowedImageTypes.includes(file.type) || file.size > 8 * 1024 * 1024) {
+                input.value = '';
+                return showToast('تصویر مطلب باید JPG، PNG، WebP یا GIF و حداکثر ۸ مگابایت باشد.', true);
+            }
 
             showToast('در حال فشرده‌سازی و آپلود تصویر...');
             const { blob, ext } = await compressImage(file, 1200, 0.82);
@@ -605,7 +615,7 @@
             window.location.href = 'login.html';
         }
         
-        function escapeHtml(t) { return t ? t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") : ''; }
+        function escapeHtml(t) { return t ? String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;") : ''; }
 
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePreview(); });
         checkAuth();
