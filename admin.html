@@ -85,9 +85,8 @@
             .main-layout { flex-direction: column; padding: 0 10px; }
             .editor-section, .sidebar-section { width: 100%; box-sizing: border-box; }
         }
-            @import url("assets/real-world.css");
-    </style>
-</head>
+        </style>
+<link rel="stylesheet" href="assets/real-world.css"></head>
 <body>
 
     <div id="custom-modal" class="modal-overlay">
@@ -634,5 +633,6 @@
         document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closePreview(); });
         checkAuth();
     </script>
+<script src="assets/real-world.js"></script>
 </body>
 </html>
