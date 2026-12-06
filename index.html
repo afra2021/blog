@@ -115,8 +115,9 @@
             .post-cover { height: 180px; }
             .stat-icons { width: 100%; justify-content: space-between; margin-top: 10px; }
         }
+            .rb-hero,.rb-explore{direction:rtl}
     </style>
-</head>
+<link rel="stylesheet" href="assets/real-world.css"></head>
 <body>
 
     <header>
@@ -138,6 +139,13 @@
             </a>
         </div>
     </header>
+
+
+    <section class="rb-hero" aria-label="خوشامدگویی Real Blog">
+      <div><div class="rb-eyebrow">A PLACE FOR IDEAS</div><h1 data-rb-greeting>به Real Blog خوش آمدی.</h1><p>اینجا می‌تونی بخونی، کشف کنی و ایده‌هات رو دنبال کنی.</p></div>
+      <div class="rb-quote" data-rb-quote><blockquote>“هر سفر بزرگی با یک پرسش کوچک آغاز می‌شود.”</blockquote><small>— Real Blog</small><button type="button" data-rb-another>یک جمله دیگر ↻</button></div>
+    </section>
+    <nav class="rb-explore" data-rb-explore aria-label="بخش‌های مستقل Real Blog"><span class="rb-chip">EXPLORE</span></nav>
 
     <div class="top-controls">
         <div id="category-filters" class="category-filters"></div>
@@ -178,6 +186,7 @@
 
     <div id="toast-container"></div>
 
+    <script src="assets/real-world.js"></script>
     <script>
         const ctaPhrases = ['بنویس!', 'تعریف کن!', 'داستان بگو!', 'خلق کن!', 'چی تو ذهنته؟', 'امروز چی مینویسی؟'];
         document.getElementById('cta-text').innerText = ctaPhrases[Math.floor(Math.random() * ctaPhrases.length)];

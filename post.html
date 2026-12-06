@@ -92,8 +92,10 @@
             .btn-submit-comment { width: 100%; }
         }
         @media (min-width: 768px) { .sticky-title { display: block; } }
+            .ambient-toolbar{direction:ltr}
+        .ambient-toolbar button{font-family:Vazirmatn,sans-serif}
     </style>
-</head>
+<link rel="stylesheet" href="assets/real-world.css"></head>
 <body>
 
     <div id="custom-modal" class="modal-overlay">
@@ -107,6 +109,12 @@
     </div>
     
     <div id="toast-container"></div>
+    <div class="ambient-toolbar" aria-label="کنترل‌های مطالعه">
+      <button type="button" id="ambient-toggle" aria-pressed="false">☾ Ambient Mode</button>
+      <button type="button" id="font-smaller" aria-label="کوچک‌تر کردن متن">A−</button>
+      <button type="button" id="font-larger" aria-label="بزرگ‌تر کردن متن">A+</button>
+      <a href="timeline.html" style="color:var(--accent-color);align-self:center;text-decoration:none;padding:6px">Timeline</a>
+    </div>
     <div id="progress-bar"></div>
     
     <div class="sticky-author-bar" id="sticky-bar">
@@ -158,6 +166,10 @@
             </div>
 
             <div class="post-content" id="p-content"></div>
+            <section class="behind-article" id="behind-article" hidden>
+              <h3>Behind the Article</h3>
+              <div id="behind-article-text"></div>
+            </section>
 
             <div class="comments-section" id="comments-anchor">
                 <h3 style="display:flex; align-items:center; gap:8px;">
@@ -175,6 +187,7 @@
         </div>
     </div>
 
+    <script src="assets/real-world.js"></script>
     <script>
         function showToast(message, isError = false) {
             const container = document.getElementById('toast-container');
@@ -377,6 +390,14 @@
             document.getElementById('p-readtime').innerHTML = `${iconClock} ${readTimeDisplay}`;
             document.getElementById('p-views').innerHTML = `${iconEye} ${currentViews}`;
             document.getElementById('p-content').innerHTML = sanitizeRichHtml(data.content);
+            const behind = String(data.behind_the_article || '').trim();
+            const behindBox = document.getElementById('behind-article');
+            if (behind) {
+                document.getElementById('behind-article-text').textContent = behind;
+                behindBox.hidden = false;
+            } else {
+                behindBox.hidden = true;
+            }
             
             updateLikeUI();
 
@@ -539,5 +560,23 @@
         
         initPage();
     </script>
+    <script>
+        // Distraction-free reading controls. Preferences are local to this browser.
+        (() => {
+            const toggle=document.getElementById('ambient-toggle');
+            const content=document.getElementById('p-content');
+            let size=1.1;
+            const applySize=()=>content.style.fontSize=size.toFixed(2)+'rem';
+            toggle.addEventListener('click',()=>{
+                const enabled=document.body.classList.toggle('ambient-mode');
+                toggle.setAttribute('aria-pressed',String(enabled));
+                toggle.textContent=enabled?'☀ Exit Ambient Mode':'☾ Ambient Mode';
+                localStorage.setItem('real-blog-ambient',enabled?'1':'0');
+            });
+            document.getElementById('font-smaller').addEventListener('click',()=>{size=Math.max(.9,size-.05);applySize()});
+            document.getElementById('font-larger').addEventListener('click',()=>{size=Math.min(1.6,size+.05);applySize()});
+            if(localStorage.getItem('real-blog-ambient')==='1'){document.body.classList.add('ambient-mode');toggle.setAttribute('aria-pressed','true');toggle.textContent='☀ Exit Ambient Mode'}
+        })();
+</script>
 </body>
 </html>
