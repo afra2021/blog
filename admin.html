@@ -85,6 +85,7 @@
             .main-layout { flex-direction: column; padding: 0 10px; }
             .editor-section, .sidebar-section { width: 100%; box-sizing: border-box; }
         }
+            @import url("assets/real-world.css");
     </style>
 </head>
 <body>
@@ -137,6 +138,13 @@
                 <option value="داستان">
             </datalist>
             
+
+            <details class="rb-panel" style="margin:14px 0;padding:14px">
+              <summary style="cursor:pointer;color:var(--accent-color);font-weight:bold">Behind the Article (اختیاری)</summary>
+              <p style="color:#888;font-size:.85rem;margin:6px 0">اگر خواستی، داستان شکل‌گیری این مقاله یا دلیل نوشتنش رو اینجا بنویس. فقط در صورت پر بودن نمایش داده می‌شه.</p>
+              <textarea id="post-behind" class="rb-textarea" maxlength="1800" placeholder="این مقاله از کجا شروع شد؟"></textarea>
+            </details>
+
             <div class="toolbar">
                 <button type="button" onclick="formatText('bold')" title="ضخیم" aria-label="ضخیم"><b>B</b></button>
                 <button type="button" onclick="formatText('italic')" title="کج" aria-label="کج"><i>I</i></button>
@@ -272,6 +280,7 @@
                 title: document.getElementById('post-title').value,
                 category: document.getElementById('post-category').value,
                 content: document.getElementById('post-content').innerHTML,
+                behind: document.getElementById('post-behind')?.value || '',
                 savedAt: new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })
             };
             if (!draft.title && !draft.category && !draft.content.replace(/<br\s*\/?>(\s*)/gi, '').trim()) return;
@@ -287,6 +296,7 @@
                 document.getElementById('post-title').value = draft.title || '';
                 document.getElementById('post-category').value = draft.category || '';
                 document.getElementById('post-content').innerHTML = sanitizeRichHtml(draft.content || '');
+                document.getElementById('post-behind').value = draft.behind || '';
                 document.getElementById('draft-status').innerText = 'پیش‌نویس قبلی بازیابی شد.';
             } catch { localStorage.removeItem(getDraftKey()); }
         }
@@ -299,7 +309,7 @@
 
         function startDraftAutosave() {
             if (editingPostId) return;
-            ['post-title', 'post-category', 'post-content'].forEach((id) => {
+            ['post-title', 'post-category', 'post-content', 'post-behind'].forEach((id) => {
                 document.getElementById(id).addEventListener('input', () => {
                     clearTimeout(window.draftSaveTimer);
                     window.draftSaveTimer = setTimeout(saveDraft, 800);
@@ -311,7 +321,9 @@
         function previewPost() {
             const title = document.getElementById('post-title').value.trim() || 'بدون عنوان';
             const content = sanitizeRichHtml(document.getElementById('post-content').innerHTML.trim()) || '<p>متن مطلب هنوز نوشته نشده است.</p>';
-            document.getElementById('preview-body').innerHTML = `<h1 style="color:var(--accent-color); line-height:1.6;">${escapeHtml(title)}</h1>${content}`;
+            const behind = document.getElementById('post-behind').value.trim();
+            const note = behind ? `<aside class="behind-article"><h3>Behind the Article</h3><p>${escapeHtml(behind)}</p></aside>` : '';
+            document.getElementById('preview-body').innerHTML = `<h1 style="color:var(--accent-color); line-height:1.6;">${escapeHtml(title)}</h1>${content}${note}`;
             document.getElementById('preview-modal').classList.add('show');
         }
 
@@ -503,6 +515,7 @@
                 document.getElementById('post-title').value = data.title;
                 document.getElementById('post-category').value = data.category || '';
                 document.getElementById('post-content').innerHTML = sanitizeRichHtml(data.content);
+                document.getElementById('post-behind').value = data.behind_the_article || '';
             } else {
                 showToast('خطا در لود مطلب', true);
             }
@@ -560,6 +573,7 @@
             const title = document.getElementById('post-title').value.trim();
             const category = document.getElementById('post-category').value.trim();
             const content = sanitizeRichHtml(document.getElementById('post-content').innerHTML.trim());
+            const behind = document.getElementById('post-behind').value.trim().slice(0, 1800);
             const btn = document.getElementById('submit-btn');
 
             const plainText = content.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
@@ -576,12 +590,12 @@
             let error;
             if (editingPostId) {
                 const { error: updateErr } = await _supabase.from('posts').update({
-                    title: title, content: content, category: category
+                    title: title, content: content, category: category, behind_the_article: behind || null
                 }).eq('id', editingPostId);
                 error = updateErr;
             } else {
                 const { error: insertErr } = await _supabase.from('posts').insert([{
-                    title: title, content: content, category: category,
+                    title: title, content: content, category: category, behind_the_article: behind || null,
                     user_id: currentUser.id,
                     author_name: authorName, avatar_url: authorAvatar, is_hidden: false
                 }]);
