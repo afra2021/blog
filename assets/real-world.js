@@ -1,21 +1,12 @@
 (() => {
- const hour=new Date().getHours();
- const period=hour<11?'morning':hour<16?'day':hour<20?'evening':'night';
- document.documentElement.dataset.time=period;
+ const root=document.documentElement;
+ const setPeriod=()=>{const h=new Date().getHours();root.dataset.time=h<11?'morning':h<16?'day':h<20?'evening':'night'};
+ setPeriod();
  const greetings={morning:'صبح بخیر. روزت را با یک ایده تازه شروع کن.',day:'وقت کشف یک فکر تازه است.',evening:'عصر بخیر. کمی مکث، کمی خواندن.',night:'به خلوت شبانه Real Blog خوش آمدی.'};
- const quotes=[
-  {q:'هر سفر بزرگی با یک پرسش کوچک آغاز می‌شود.',a:'Real Blog'},
-  {q:'گاهی بهترین کشف، دیدن یک چیز آشنا از زاویه‌ای تازه است.',a:'Real Blog'},
-  {q:'ایده‌ها وقتی جان می‌گیرند که نوشته شوند.',a:'Real Blog'},
-  {q:'قرار نیست هر نوشته جواب باشد؛ بعضی نوشته‌ها پرسش بهتری می‌سازند.',a:'Real Blog'},
-  {q:'آرام‌تر بخوان؛ بعضی فکرها به زمان نیاز دارند.',a:'Real Blog'},
-  {q:'یک صفحه تازه، فرصتی تازه برای فکر کردن است.',a:'Real Blog'}
- ];
- function quote(){const item=quotes[Math.floor(Math.random()*quotes.length)];const q=document.querySelector('[data-rb-quote]');if(q){q.querySelector('blockquote').textContent='“'+item.q+'”';q.querySelector('small').textContent='— '+item.a;}}
- const greeting=document.querySelector('[data-rb-greeting]');if(greeting)greeting.textContent=greetings[period];
- quote();document.querySelector('[data-rb-another]')?.addEventListener('click',quote);
- const links=[['Timeline','timeline.html'],['The Wall','wall.html'],['Universe','universe.html'],['The Void','void.html']];
- const nav=document.querySelector('[data-rb-explore]');if(nav&&!nav.dataset.ready){links.forEach(([label,url])=>{const a=document.createElement('a');a.href=url;a.textContent=label;nav.appendChild(a)});nav.dataset.ready='1'}
- // A tiny, discoverable easter egg: the R in the footer reveals The Void.
- document.querySelectorAll('footer').forEach(f=>{if(f.querySelector('[data-rb-void]'))return;const a=document.createElement('a');a.href='void.html';a.textContent='R';a.title='';a.setAttribute('aria-label','فضای مخفی');a.dataset.rbVoid='1';a.style.cssText='display:inline-block;margin:0 5px;color:inherit;opacity:.22;text-decoration:none;font:700 11px sans-serif';f.appendChild(a)});
+ const quotes=[{q:'گاهی بهترین کشف، دیدن یک چیز آشنا از زاویه‌ای تازه است.',a:'Real Blog'},{q:'ایده‌ها وقتی جان می‌گیرند که نوشته شوند.',a:'Real Blog'},{q:'قرار نیست هر نوشته جواب باشد؛ بعضی نوشته‌ها پرسش بهتری می‌سازند.',a:'Real Blog'},{q:'آرام‌تر بخوان؛ بعضی فکرها به زمان نیاز دارند.',a:'Real Blog'},{q:'یک صفحه تازه، فرصتی تازه برای فکر کردن است.',a:'Real Blog'},{q:'کنجکاوی، راه کوتاه‌تری برای رسیدن به کشف‌هاست.',a:'Real Blog'}];
+ let lastQuote=-1;function quote(target){if(!target)return;let i;do{i=Math.floor(Math.random()*quotes.length)}while(i===lastQuote&&quotes.length>1);lastQuote=i;const q=quotes[i],b=target.querySelector('blockquote'),s=target.querySelector('small');if(b)b.textContent='“'+q.q+'”';if(s)s.textContent='— '+q.a}
+ const greeting=document.querySelector('[data-rb-greeting]');if(greeting)greeting.textContent=greetings[root.dataset.time];
+ const quoteBox=document.querySelector('[data-rb-quote]');quote(quoteBox);document.querySelector('[data-rb-another]')?.addEventListener('click',()=>quote(quoteBox));
+ const header=document.querySelector('header');if(header&&!header.querySelector('.rb-header-explore')){const actions=header.querySelector('.actions');if(actions){const wrap=document.createElement('details');wrap.className='rb-header-explore';wrap.innerHTML='<summary><span><i class="rb-menu-mark"></i> Explore <b aria-hidden="true">⌄</b></span></summary><nav class="rb-header-menu" aria-label="بخش‌های ویژه"><a href="universe.html"><span class="rb-menu-icon">✳</span><span><b>REAL / UNIVERSE</b><small>نقشه کهکشانی مقاله‌ها</small></span></a><a href="void.html"><span class="rb-menu-icon">◌</span><span><b>THE VOID</b><small>فضای مخفی و کشف‌ها</small></span></a><a href="timeline.html"><span class="rb-menu-icon">⌁</span><span><b>REAL / TIMELINE</b><small>مسیر رشد پروژه</small></span></a><a href="wall.html"><span class="rb-menu-icon">▤</span><span><b>THE WALL</b><small>دیوار پیام‌ها</small></span></a></nav>';const auth=actions.querySelector('#auth-status');actions.insertBefore(wrap,auth||actions.firstChild);document.addEventListener('click',e=>{if(!wrap.contains(e.target))wrap.open=false})}}
+ document.querySelectorAll('footer').forEach(f=>{if(f.querySelector('[data-rb-void]'))return;const a=document.createElement('a');a.href='void.html';a.textContent='R';a.setAttribute('aria-label','فضای مخفی');a.dataset.rbVoid='1';a.style.cssText='display:inline-block;margin:0 5px;color:inherit;opacity:.22;text-decoration:none;font:700 11px sans-serif';f.appendChild(a)});
 })();
